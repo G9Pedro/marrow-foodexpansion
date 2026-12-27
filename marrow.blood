@@ -3,7 +3,7 @@
 Mod {
     id: "foodexpansion"
     name: "Food Expansion (Unofficial Marrow Port)"
-    version: "0.0.1"
+    version: "0.0.2"
     description: "More than thirty new foods, meat from more animals, a chocolate cake and stew bowls that stack. Unofficial Marrow port of Food Expansion: Reimagined."
     side: .Both
     sdk: "^0.3.18"

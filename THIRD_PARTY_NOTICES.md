@@ -18,7 +18,8 @@ All `.blood` source files are written new for Marrow, after the behaviour of the
 
 ## Changed Material
 
-- Five soup textures keep only the food: the bowl under it is Minecraft's own, referenced as `minecraft:item/bowl`.
+- The nine bowl foods' textures keep only upstream's food. The bowl under it (`textures/item/bowl.png`) was drawn new
+  for this port, under the port's license: upstream's was Minecraft's bowl.
 - The side of the chocolate cake is drawn new, because upstream's was a recolour of Minecraft's cake.
 - The icon is the Bacon and Egg texture.
 
