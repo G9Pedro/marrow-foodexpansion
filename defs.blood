@@ -202,8 +202,7 @@ pub fn register_content(mut pack: content.ContentPackBuilder) {
     for it in items() {
         add_item(mut pack, it)
     }
-    // As vanilla cake: two less for each slice eaten. Set after the items: straight after the block,
-    // the SDK's content export fails and the mod does not load.
+    // As vanilla cake: two less for each slice eaten.
     let _: bool = pack.set_block_comparator_prop(NS, "chocolate_cake", "bites", [14u8, 12u8, 10u8, 8u8, 6u8, 4u8, 2u8])
     // The lollipop also hits: 3 damage and the speed of a sword.
     pack.add_item_attribute_modifier(NS, "lollipop", "minecraft:attack_damage", "minecraft:base_attack_damage",
