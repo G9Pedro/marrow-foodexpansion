@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableDough",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "foodexpansion:dough",
+    "count": 4
+  }
+}

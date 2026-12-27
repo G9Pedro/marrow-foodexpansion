@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeBacon",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredients": [
+    "minecraft:porkchop"
+  ],
+  "result": {
+    "id": "foodexpansion:bacon",
+    "count": 2
+  }
+}

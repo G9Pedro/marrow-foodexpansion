@@ -1,0 +1,219 @@
+namespace foodexpansion
+
+priv const ME: u32 = 7u32
+
+priv fn named(name: str) -> u64 { content.id_hash_full(name) }
+
+priv fn roll_table(table: str, flags: u32) -> Vec<marrow.LootStack> {
+    let s = marrow.sim_new()
+    defer marrow.sim_close(move s)
+    let info: marrow.LootContextInfo = marrow.loot_context_info_empty()
+    info.table_hash = named(table)
+    info.flags = flags
+    let none: [marrow.LootStack; 0] = []
+    marrow.sim_begin_loot_modify(s, info, none)
+    provide { marrow.SimHost(s) } { on_loot_modify() }
+    marrow.sim_finish_loot_modify(s)
+}
+
+test "each animal drops its meat, cooked when it burns" {
+    for _ in 0u32..10u32 {
+        let raw: Vec<marrow.LootStack> = roll_table("minecraft:entities/horse", 0u32)
+        assert raw.len() == 1u64 && raw[0u64].item_hash == named("foodexpansion:horse_meat")
+        assert raw[0u64].count >= 1u32 && raw[0u64].count <= 3u32
+        let burnt: Vec<marrow.LootStack> = roll_table("minecraft:entities/trader_llama", marrow.LOOT_FLAG_ENTITY_ON_FIRE)
+        assert burnt.len() == 1u64 && burnt[0u64].item_hash == named("foodexpansion:cooked_llama_meat")
+    }
+    assert roll_table("minecraft:entities/cow", 0u32).len() == 0u64
+}
+
+test "drop counts keep upstream ranges" {
+    for roll in 0u64..24u64 {
+        assert drop_count(3u32, true, roll) >= 1u32 && drop_count(3u32, true, roll) <= 3u32
+        assert drop_count(2u32, false, roll) <= 2u32
+    }
+    assert drop_count(2u32, false, 0u64) == 0u32 && drop_count(1u32, true, 5u64) == 1u32
+}
+
+test "the item table has every upstream food" {
+    let all = items()
+    assert all.len() == 41u64
+    let meats: u32 = 0u32
+    let bowls: u32 = 0u32
+    for it in all {
+        if it.meat { meats += 1u32 }
+        if it.kind == BOWL {
+            bowls += 1u32
+            assert BOWL_LIST.contains("$NS:${it.id}")
+        }
+    }
+    assert meats == 15u32 && bowls == 8u32
+    assert always_edible("golden_feast") && !always_edible("bacon")
+    assert effect_of("bat_wing") is .Some(g) && g.chance == 5000u16
+}
+
+test "nether wart stew removes harmful and neutral effects only" {
+    assert is_removed(marrow.ENTITY_EFFECT_FLAG_HARMFUL) && is_removed(marrow.ENTITY_EFFECT_FLAG_NEUTRAL)
+    assert !is_removed(marrow.ENTITY_EFFECT_FLAG_BENEFICIAL | marrow.ENTITY_EFFECT_FLAG_VISIBLE)
+}
+
+test "the cake signal falls with each slice and nothing has to set it again" {
+    let b: content.ContentPackBuilder = content.ContentPackBuilder.new()
+    register_content(mut b)
+    let .Ok(mcnt) = content.ContentPackBuilder.finish_checked(move b) else { assert false; return }
+    let s = marrow.sim_new()
+    defer marrow.sim_close(move s)
+    marrow.sim_set_content_pack(s, move mcnt)
+    marrow.sim_register_block_state(s, 100u32, "foodexpansion:chocolate_cake", true, 0u32, 0.5f32, [])
+    marrow.sim_register_block_state(s, 106u32, "foodexpansion:chocolate_cake[bites=6]", false, 0u32, 0.5f32, [])
+    provide { marrow.SimHost(s) } {
+        // Placed by a command or loaded with its chunk: no hook of the mod runs.
+        marrow.WorldWrite.set_block(0i32, 1i32, 64i32, 1i32, 100u32)
+        assert marrow.WorldRead.comparator_signal(0i32, 1i32, 64i32, 1i32, prim.FACE_NORTH) == 14u8
+        marrow.WorldWrite.set_block(0i32, 1i32, 64i32, 1i32, 106u32)
+        assert marrow.WorldRead.comparator_signal(0i32, 1i32, 64i32, 1i32, prim.FACE_NORTH) == 2u8
+    }
+}
+
+priv fn fruit_world(held: str) -> std.sync.Shared<std.sync.Mutex<marrow.SimState>> {
+    let s = marrow.sim_new()
+    let _ = marrow.sim_add_player(s, ME, 0i32, marrow.Vec3d { x: 0.5f64, y: 64.0f64, z: 0.5f64 })
+    provide { marrow.SimHost(s) } {
+        let two: marrow.StackHandle = marrow.StackHandle {
+            key: resource.key_from_bits(named(held)), amount: 2i64, aux_val: 0u64
+        }
+        assert marrow.WorldWrite.set_player_slot(ME, 0u16, two)
+    }
+    hungry(s, 20.0f32)
+    s
+}
+
+/// An empty food bar and the health named.
+priv fn hungry(s: std.sync.Shared<std.sync.Mutex<marrow.SimState>>, health: f32) {
+    let v: marrow.PlayerVitals = marrow.player_vitals_empty()
+    v.health = health
+    v.food = 0u32
+    marrow.sim_set_player_vitals(s, ME, .Some(v))
+}
+
+priv fn food_of(s: std.sync.Shared<std.sync.Mutex<marrow.SimState>>) -> u32 {
+    provide { marrow.SimHost(s) } {
+        if marrow.WorldRead.player_vitals(ME) is .Some(v) { v.food } else { 0u32 }
+    }
+}
+
+priv fn use_fruit(s: std.sync.Shared<std.sync.Mutex<marrow.SimState>>, flags: u32, face: u8) -> i64 {
+    let ev: marrow.EventContext = marrow.event_context_empty()
+    ev.player_id = ME
+    ev.item_hash = named("foodexpansion:forbidden_fruit")
+    ev.flags = flags
+    ev.face = face
+    marrow.sim_set_event_context(s, ev)
+    provide { marrow.SimHost(s) } {
+        on_item_action()
+        marrow.WorldRead.player_slot_get(ME, 0u16).amount
+    }
+}
+
+test "a fruit used on a block costs one, other item events cost nothing" {
+    let s = fruit_world("foodexpansion:forbidden_fruit")
+    defer marrow.sim_close(move s)
+    assert use_fruit(s, marrow.EV_FLAG_ITEM_CRAFTED, 255u8) == 2i64
+    // Minecraft sends the use with the block's face, then with 255.
+    assert use_fruit(s, 0u32, 1u8) == 2i64
+    assert food_of(s) == 0u32
+    assert use_fruit(s, 0u32, 255u8) == 1i64
+    assert food_of(s) == 20u32
+}
+
+test "a fruit that is not in the hand takes nothing" {
+    let s = fruit_world("minecraft:diamond")
+    defer marrow.sim_close(move s)
+    assert use_fruit(s, 0u32, 255u8) == 2i64
+    assert food_of(s) == 0u32
+}
+
+test "a dead player uses no fruit" {
+    let s = fruit_world("foodexpansion:forbidden_fruit")
+    defer marrow.sim_close(move s)
+    hungry(s, 0.0f32)
+    assert use_fruit(s, 0u32, 255u8) == 2i64
+    assert food_of(s) == 0u32
+}
+
+test "every animal table has its row" {
+    let tables: [str; 10] = [
+        "squid", "glow_squid", "horse", "bat", "wolf", "ocelot", "parrot", "llama", "trader_llama", "polar_bear"
+    ]
+    let rows: [u64; 10] = [0u64, 0u64, 1u64, 2u64, 3u64, 4u64, 5u64, 6u64, 6u64, 7u64]
+    let all = meats()
+    for i in 0u64..10u64 {
+        assert meat_index(named("minecraft:entities/${tables[i]}")) is .Some(at) && at == rows[i]
+        assert named(all[rows[i]].table) == named("minecraft:entities/${tables[i]}") || i == 1u64 || i == 8u64
+    }
+    assert meat_index(named("minecraft:blocks/stone")).is_none()
+}
+
+test "the stack list changes only what needs changing" {
+    // A soup starts at 64; off the list it holds one, back on it gets its own size again.
+    assert size_change("foodexpansion:bat_soup", true, 64u32).is_none()
+    assert size_change("foodexpansion:bat_soup", false, 64u32) is .Some(one) && one == 1u8
+    assert size_change("foodexpansion:bat_soup", true, 1u32) is .Some(back) && back == 0u8
+    assert size_change("minecraft:rabbit_stew", true, 1u32) is .Some(many) && many == 64u8
+    assert size_change("minecraft:rabbit_stew", false, 64u32) is .Some(own) && own == 0u8
+    // The Golden Feast is no soup: upstream stacks it with or without the list.
+    assert size_change("foodexpansion:golden_feast", false, 64u32).is_none()
+}
+
+test "world load with no known items and an own list does nothing harmful" {
+    let s = marrow.sim_new()
+    defer marrow.sim_close(move s)
+    provide { marrow.SimHost(s) } {
+        marrow.Save.cfg_set("bowlStackSizeItems", "minecraft:egg, foodexpansion:bat_soup")
+        on_world_load()
+        on_config_reload()
+    }
+}
+
+/// What the game reports as the stack size of an item.
+priv fn reports(s: std.sync.Shared<std.sync.Mutex<marrow.SimState>>, item: str, most: u32) {
+    let none: [marrow.ItemEnchantment; 0] = []
+    let lore: [str; 0] = []
+    marrow.sim_set_item_details_for(s, named(item), 0u32,
+        marrow.sim_item_details_new(most, 0u32, 0u32, 0u64, 0u32, "", "", none, lore, "", "", lore))
+}
+
+/// The stack size the mod set for an item, or `0` when it set none.
+priv fn set_to(s: std.sync.Shared<std.sync.Mutex<marrow.SimState>>, item: str) -> u8 {
+    std.sync.Shared.with_mutex<marrow.SimState, u8>(s, |mut st: marrow.SimState| -> u8 {
+        if st.world_ops.item_defaults.lookup(content.id_hash_full(item)) is .Some(d) { return d.max_stack_size }
+        0u8
+    })
+}
+
+priv fn tick(s: std.sync.Shared<std.sync.Mutex<marrow.SimState>>) { provide { marrow.SimHost(s) } { on_server_tick() } }
+
+test "a changed stack list counts at the next tick" {
+    let s = marrow.sim_new()
+    defer marrow.sim_close(move s)
+    let stew: str = "minecraft:rabbit_stew"
+    reports(s, stew, 1u32)
+    provide { marrow.SimHost(s) } { on_world_load() }
+    assert set_to(s, stew) == 64u8
+    reports(s, stew, 64u32)
+    provide { marrow.SimHost(s) } {
+        marrow.Save.cfg_set("bowlStackSizeItems", "minecraft:mushroom_stew")
+        on_config_reload()
+    }
+    assert set_to(s, stew) == 64u8
+    tick(s)
+    assert set_to(s, stew) == 0u8
+    provide { marrow.SimHost(s) } { on_shutdown() }
+}
+
+test "no setting name looks like a secret to Marrow, or its recipe is skipped" {
+    // Marrow drops a recipe whose config key has the word seed or salt.
+    for key in recipe_switches() {
+        assert !key.contains("SeedSoup") && !key.ends_with("Seed") && !key.contains("Salt")
+    }
+}

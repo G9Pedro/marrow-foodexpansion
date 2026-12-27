@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeCarrotPie",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredients": [
+    "minecraft:carrot",
+    "minecraft:wheat",
+    "minecraft:egg"
+  ],
+  "result": {
+    "id": "foodexpansion:carrot_pie"
+  }
+}

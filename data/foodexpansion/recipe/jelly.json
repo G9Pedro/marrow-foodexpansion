@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeJelly",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredients": [
+    "minecraft:slime_ball",
+    "minecraft:slime_ball",
+    "minecraft:slime_ball",
+    "minecraft:slime_ball",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "foodexpansion:jelly"
+  }
+}

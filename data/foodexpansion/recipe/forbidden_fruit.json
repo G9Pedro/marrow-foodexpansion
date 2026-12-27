@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableForbiddenFruit",
+      "value": "false",
+      "default": "true"
+    }
+  ],
+  "pattern": [
+    "ggg",
+    "gDg",
+    "ggg"
+  ],
+  "key": {
+    "g": "minecraft:golden_apple",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "foodexpansion:forbidden_fruit"
+  }
+}

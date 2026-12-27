@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:smoking",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableDough",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredient": "foodexpansion:dough",
+  "result": {
+    "id": "minecraft:bread"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

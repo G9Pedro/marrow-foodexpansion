@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeChocolateCake",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "pattern": [
+    "AAA",
+    "BEB",
+    "CCC"
+  ],
+  "key": {
+    "A": "foodexpansion:chocolate_bar",
+    "B": "minecraft:milk_bucket",
+    "C": "minecraft:wheat",
+    "E": "minecraft:egg"
+  },
+  "result": {
+    "id": "foodexpansion:chocolate_cake"
+  }
+}

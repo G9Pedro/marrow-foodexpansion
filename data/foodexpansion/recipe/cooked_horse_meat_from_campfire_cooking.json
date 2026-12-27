@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeCookedHorseMeat",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredient": "foodexpansion:horse_meat",
+  "result": {
+    "id": "foodexpansion:cooked_horse_meat"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

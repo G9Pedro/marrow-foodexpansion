@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeCactusFruit",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredients": [
+    "minecraft:cactus"
+  ],
+  "result": {
+    "id": "foodexpansion:cactus_fruit"
+  }
+}

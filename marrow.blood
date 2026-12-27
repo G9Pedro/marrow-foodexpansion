@@ -1,0 +1,21 @@
+// Unofficial Marrow port of Food Expansion: Reimagined (MIT).
+// Not made by, endorsed by, or affiliated with the upstream author.
+Mod {
+    id: "foodexpansion"
+    name: "Food Expansion (Unofficial Marrow Port)"
+    version: "0.0.1"
+    description: "More than thirty new foods, meat from more animals, a chocolate cake and stew bowls that stack. Unofficial Marrow port of Food Expansion: Reimagined."
+    side: .Both
+    sdk: "^0.3.18"
+    mc: ["26.4.1"]
+    license: "MIT"
+    authors: ["G9Pedro", "raulsmartin (upstream)", "lellson (original)"]
+    repo: "https://github.com/G9Pedro/marrow-foodexpansion"
+    homepage: "https://github.com/G9Pedro/marrow-foodexpansion"
+    issues: "https://github.com/G9Pedro/marrow-foodexpansion/issues"
+    icon: "assets/foodexpansion/icon.png"
+    has_config_screen: true
+    caps: [.WorldRead, .WorldWrite, .Save]
+    hooks: [.ItemAction, .BlockInteract, .LootModify, .WorldLoad, .ConfigReload, .ServerTick, .Shutdown]
+    deps: []
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeBaconAndEgg",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredients": [
+    "foodexpansion:cooked_bacon",
+    "foodexpansion:fried_egg"
+  ],
+  "result": {
+    "id": "foodexpansion:bacon_and_egg"
+  }
+}

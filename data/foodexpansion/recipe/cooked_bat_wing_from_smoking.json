@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:smoking",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeCookedBatWing",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredient": "foodexpansion:bat_wing",
+  "result": {
+    "id": "foodexpansion:cooked_bat_wing"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

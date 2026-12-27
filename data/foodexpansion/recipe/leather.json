@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:smelting",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeCompressedToLeather",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredient": "foodexpansion:compressed_flesh",
+  "result": {
+    "id": "minecraft:leather"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

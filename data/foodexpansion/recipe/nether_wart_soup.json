@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableRecipeNetherWartStew",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:nether_wart",
+    "minecraft:nether_wart",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "foodexpansion:nether_wart_soup"
+  }
+}

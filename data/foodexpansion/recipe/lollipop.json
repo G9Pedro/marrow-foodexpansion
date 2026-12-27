@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableLollipop",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "pattern": [
+    " ss",
+    " ss",
+    "w  "
+  ],
+  "key": {
+    "s": "minecraft:sugar",
+    "w": "minecraft:stick"
+  },
+  "result": {
+    "id": "foodexpansion:lollipop"
+  }
+}

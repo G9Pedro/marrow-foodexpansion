@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "marrow:conditions": [
+    {
+      "type": "marrow:config",
+      "key": "disableBeetrootNoodles",
+      "value": "false",
+      "default": "false"
+    }
+  ],
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:beetroot",
+    "minecraft:beetroot",
+    "minecraft:wheat",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "foodexpansion:beetroot_noodles"
+  }
+}

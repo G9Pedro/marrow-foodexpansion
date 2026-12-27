@@ -1,0 +1,288 @@
+namespace foodexpansion
+
+// The items, the chocolate cake and the settings, with upstream's values.
+
+/// Namespace of the mod and of its content.
+pub const NS: str = "foodexpansion"
+
+priv const TAB: str = "foodexpansion_tab"
+
+/// Full id of the cake.
+pub const CAKE: str = "foodexpansion:chocolate_cake"
+
+// How a food is eaten.
+/// From the hand in the usual time.
+pub const PLAIN: u8 = 0u8
+/// From the hand in 0.8 seconds.
+pub const FAST: u8 = 1u8
+/// From a bowl that comes back; the stack list of the settings says whether it stacks.
+pub const BOWL: u8 = 2u8
+/// Not food: an item, or a fruit that works on right click.
+pub const PLAIN_ITEM: u8 = 3u8
+
+/// One row of the item table.
+pub struct Food {
+    /// Item path.
+    pub id: str
+    /// Hunger points.
+    pub nutrition: u16
+    /// Saturation modifier, as upstream writes it.
+    pub saturation: f32
+    /// One of `PLAIN`, `FAST`, `BOWL` and `PLAIN_ITEM`.
+    pub kind: u8
+    /// Wolves eat it.
+    pub meat: bool
+}
+
+priv fn food(id: str, nutrition: u16, saturation: f32, kind: u8) -> Food {
+    Food { id: id.clone(), nutrition: nutrition, saturation: saturation, kind: kind, meat: false }
+}
+
+priv fn meat(id: str, nutrition: u16, saturation: f32, kind: u8) -> Food {
+    Food { id: id.clone(), nutrition: nutrition, saturation: saturation, kind: kind, meat: true }
+}
+
+/// Every item except the cake, in upstream's order.
+pub fn items() -> [Food; 41] {
+    [
+        food("jelly", 4u16, 0.6f32, PLAIN),
+        meat("bacon", 1u16, 0.2f32, FAST),
+        meat("cooked_bacon", 4u16, 0.4f32, FAST),
+        food("fried_egg", 3u16, 0.3f32, PLAIN),
+        food("bacon_and_egg", 7u16, 0.8f32, PLAIN),
+        food("carrot_seed_soup", 8u16, 0.8f32, BOWL),
+        food("squid", 1u16, 0.2f32, PLAIN),
+        food("cooked_squid", 3u16, 0.5f32, PLAIN),
+        meat("compressed_flesh", 6u16, 0.2f32, PLAIN),
+        food("chocolate_bar", 8u16, 1.0f32, PLAIN),
+        food("spider_soup", 3u16, 0.4f32, BOWL),
+        food("nether_wart_soup", 4u16, 0.4f32, BOWL),
+        food("cactus_fruit", 1u16, 0.1f32, PLAIN),
+        meat("horse_meat", 3u16, 0.3f32, PLAIN),
+        meat("cooked_horse_meat", 8u16, 0.8f32, PLAIN),
+        food("cooked_mushroom", 2u16, 0.2f32, PLAIN),
+        food("carrot_pie", 8u16, 0.8f32, PLAIN),
+        food("bat_wing", 1u16, 0.1f32, PLAIN),
+        food("cooked_bat_wing", 3u16, 0.2f32, PLAIN),
+        food("blaze_cream", 4u16, 0.4f32, BOWL),
+        food("melon_salad", 6u16, 0.6f32, BOWL),
+        food("roasted_seed", 1u16, 0.1f32, PLAIN),
+        food("dough", 0u16, 0.0f32, PLAIN_ITEM),
+        meat("wolf_meat", 2u16, 0.3f32, PLAIN),
+        meat("cooked_wolf_meat", 6u16, 0.7f32, PLAIN),
+        meat("ocelot_meat", 2u16, 0.3f32, PLAIN),
+        meat("cooked_ocelot_meat", 6u16, 0.7f32, PLAIN),
+        food("lollipop", 4u16, 0.5f32, PLAIN),
+        food("beetroot_noodles", 6u16, 0.6f32, BOWL),
+        meat("parrot_meat", 2u16, 0.3f32, PLAIN),
+        meat("cooked_parrot_meat", 6u16, 0.7f32, PLAIN),
+        meat("llama_meat", 2u16, 0.3f32, PLAIN),
+        meat("cooked_llama_meat", 7u16, 0.8f32, PLAIN),
+        meat("polar_bear_meat", 3u16, 0.3f32, PLAIN),
+        meat("cooked_polar_bear_meat", 8u16, 0.8f32, PLAIN),
+        food("veggie_stew", 10u16, 1.0f32, BOWL),
+        food("bat_soup", 6u16, 0.6f32, BOWL),
+        food("golden_feast", 14u16, 1.0f32, PLAIN),
+        food("forbidden_fruit", 0u16, 0.0f32, PLAIN_ITEM),
+        food("starving_fruit", 0u16, 0.0f32, PLAIN_ITEM),
+        food("chocolate_cake", 0u16, 0.0f32, PLAIN_ITEM),
+    ]
+}
+
+/// The status effect a food gives: id, ticks and chance in hundredths of a percent.
+pub struct Given {
+    /// Effect id.
+    pub id: str
+    /// Duration.
+    pub ticks: i32
+    /// Chance.
+    pub chance: u16
+}
+
+/// Upstream's effect of a food, if it has one.
+pub fn effect_of(path: str) -> Option<Given> {
+    if path == "jelly" { return .Some(Given { id: "minecraft:nausea", ticks: 200i32, chance: 10000u16 }) }
+    if path == "spider_soup" { return .Some(Given { id: "minecraft:night_vision", ticks: 200i32, chance: 10000u16 }) }
+    if path == "bat_wing" { return .Some(Given { id: "minecraft:hunger", ticks: 200i32, chance: 5000u16 }) }
+    if path == "cooked_bat_wing" { return .Some(Given { id: "minecraft:hunger", ticks: 200i32, chance: 1400u16 }) }
+    if path == "blaze_cream" { return .Some(Given { id: "minecraft:fire_resistance", ticks: 300i32, chance: 10000u16 }) }
+    if path == "bat_soup" { return .Some(Given { id: "minecraft:night_vision", ticks: 300i32, chance: 10000u16 }) }
+    if path == "golden_feast" { return .Some(Given { id: "minecraft:saturation", ticks: 2400i32, chance: 10000u16 }) }
+    .None
+}
+
+/// Whether a food can be eaten when the player is full.
+pub fn always_edible(path: str) -> bool {
+    path == "jelly" || path == "spider_soup" || path == "nether_wart_soup" || path == "blaze_cream"
+        || path == "bat_soup" || path == "golden_feast"
+}
+
+priv fn item_def(category: u8, stack: u16, flags: u32) -> content.ItemDef {
+    content.ItemDef {
+        id_hash: 0u64, name_off: 0u32, name_len: 0u32, max_stack: stack, durability: 0u32,
+        rarity: content.RARITY_COMMON, category: category, attack_dmg: 0.0f32, attack_speed: 0.0f32,
+        mining_speed: 1.0f32, harvest_tier: 0u8, enchantability: 0u16, armor_slot: content.ARMOR_NONE,
+        armor_pts: 0.0f32, toughness: 0.0f32, knockback_res: 0.0f32, energy_cap: 0u64, nutrition: 0u16,
+        saturation: 0.0f32, flags: flags, block_id: 0u32, model_id: 0u32, tab_id: 0u32
+    }
+}
+
+priv fn add_item(mut pack: content.ContentPackBuilder, it: Food) {
+    let fruit: bool = it.id == "forbidden_fruit" || it.id == "starving_fruit"
+    let block: bool = it.id == "chocolate_cake"
+    let category: u8 = if it.nutrition > 0u16 {
+        content.ITEM_FOOD
+    } else if block {
+        content.ITEM_BLOCK_ITEM
+    } else {
+        content.ITEM_PLAIN
+    }
+    // Upstream's soups are single items that its default stack list raises: they start raised here.
+    let stack: u16 = if fruit { 1u16 } else { 64u16 }
+    let def: content.ItemDef = item_def(category, stack, if fruit { content.ITEM_GLINT } else { 0u32 })
+    def.nutrition = it.nutrition
+    def.saturation = it.saturation
+    pack.add_item_in_tab(NS, it.id, def, NS, TAB)
+
+    let ex: content.ItemExtras = content.item_extras_empty()
+    if it.kind == BOWL {
+        ex.use_remainder = "minecraft:bowl"
+    } else if it.kind == FAST {
+        ex.flags |= content.MITX_FLAG_HAS_CONSUMABLE
+        ex.consume_seconds = 0.8f32
+    } else if it.id == "jelly" {
+        ex.flags |= content.MITX_FLAG_HAS_CONSUMABLE
+        ex.consume_seconds = 3.2f32
+    }
+    if always_edible(it.id) { ex.flags |= content.MITX_FLAG_ALWAYS_EDIBLE }
+    if effect_of(it.id) is .Some(g) {
+        ex.flags |= content.MITX_FLAG_HAS_CONSUMABLE
+        ex.consume_effects.push(content.ItemExtraEffect {
+            effect_id: g.id.clone(), duration_ticks: g.ticks, amplifier: 0u16, chance_bps: g.chance, flags: 0u8
+        })
+    }
+    if !content.item_extras_is_empty(ex) {
+        let _: bool = pack.set_item_extras(NS, it.id, ex)
+    }
+}
+
+priv fn add_cake(mut pack: content.ContentPackBuilder) {
+    pack.add_state_prop(NS, "bites", "0,1,2,3,4,5,6", content.StatePropSpec {
+        id_hash: 0u64, name_off: 0u32, name_len: 0u32, values_off: 0u32, values_len: 0u32,
+        kind: content.PROP_INT, bit_width: 3u8, value_count: 7u16, min_val: 0i16, default_val: 0u16
+    })
+    let def: content.BlockDef = content.BlockDef {
+        id_hash: 0u64, name_off: 0u32, name_len: 0u32, hardness: 0.5f32, blast_res: 0.5f32, light_level: 0u8,
+        min_tool_tier: content.TOOL_TIER_HAND, tool_kind_mask: 0u16, render_layer: content.RENDER_CUTOUT,
+        flags: content.BLK_SUB_BOX_SHAPE | content.BLK_TICKLESS | content.BLK_NO_SUFFOCATE, state_bits: 0u16,
+        model_id: 0u32, loot_table_id: 0u32, map_color: 0u32
+    }
+    pack.add_block_spec(NS, "chocolate_cake", def.sound(content.BlockSound.Wool))
+    let _: bool = pack.set_block_state_props(NS, "chocolate_cake", [content.id_hash(NS, "bites")])
+    for bites in 0u16..7u16 {
+        let from: i16 = 1i16 + 2i16 * bites.to_i16()
+        let box: [content.QuarterBox; 1] = [content.QuarterBox.from_pixels(from, 0i16, 1i16, 15i16, 8i16, 15i16)]
+        let _: bool = pack.set_block_shape_msh2_channel(NS, "chocolate_cake", bites, content.MSH2_CH_OUTLINE, box)
+        let _: bool = pack.set_block_shape_msh2_channel(NS, "chocolate_cake", bites, content.MSH2_CH_COLLISION, box)
+    }
+    let ex: content.BlockExtras = content.block_extras_default()
+    ex.push_reaction = content.PUSH_POPPED
+    ex.support_rule = content.SUPPORT_SOLID_BELOW
+    let _: bool = pack.set_block_extras(NS, "chocolate_cake", ex)
+}
+
+/// Registers the cake, the items and the creative tab.
+pub fn register_content(mut pack: content.ContentPackBuilder) {
+    let tab: content.CreativeTabDef = content.CreativeTabDef {
+        id_hash: 0u64, name_off: 0u32, name_len: 0u32, title_off: 0u32, title_len: 0u32,
+        icon_item_id: content.CREATIVE_TAB_ICON_NONE, sort_order: 0u16, flags: 0u16
+    }
+    pack.add_creative_tab_with_icon(NS, TAB, "itemGroup.foodexpansion_tab", tab, NS, "bacon_and_egg")
+    add_cake(mut pack)
+    for it in items() {
+        add_item(mut pack, it)
+    }
+    // As vanilla cake: two less for each slice eaten. Set after the items: straight after the block,
+    // the SDK's content export fails and the mod does not load.
+    let _: bool = pack.set_block_comparator_prop(NS, "chocolate_cake", "bites", [14u8, 12u8, 10u8, 8u8, 6u8, 4u8, 2u8])
+    // The lollipop also hits: 3 damage and the speed of a sword.
+    pack.add_item_attribute_modifier(NS, "lollipop", "minecraft:attack_damage", "minecraft:base_attack_damage",
+        2.0f64, 0u8, content.SLOT_GROUP_MAINHAND)
+    pack.add_item_attribute_modifier(NS, "lollipop", "minecraft:attack_speed", "minecraft:base_attack_speed",
+        -2.4f64, 0u8, content.SLOT_GROUP_MAINHAND)
+}
+
+/// Upstream's recipe switches, `false` unless named here.
+pub fn recipe_switches() -> [str; 34] {
+    [
+        "disableRecipeBacon", "disableRecipeCookedBacon", "disableRecipeBaconAndEgg", "disableRecipeBlazeCream",
+        "disableRecipeCactusFruit", "disableRecipeCarrotSeedsSoup", "disableRecipeChocolateBar",
+        "disableRecipeCompressedFlesh", "disableRecipeCookedBatWing", "disableRecipeCookedHorseMeat",
+        "disableRecipeCookedMushroom", "disableRecipeCookedSquid", "disableRecipeCookedWolfMeat",
+        "disableRecipeCookedOcelotMeat", "disableRecipeFriedEgg", "disableRecipeJelly",
+        "disableRecipeNetherWartStew", "disableRecipeCarrotPie", "disableRecipeSpiderSoup",
+        "disableRecipeCompressedToLeather", "disableForbiddenFruit", "disableMelonSalad", "disableRoastedSeeds",
+        "disableDough", "disableStarvingFruit", "disableLollipop", "disableBeetrootNoodles",
+        "disableRecipeCookedParrotMeat", "disableRecipeCookedLlamaMeat", "disableRecipeCookedPolarBearMeat",
+        "disableRecipeVeggieStew", "disableRecipeBatSoup", "disableRecipeGoldenFeast", "disableRecipeChocolateCake"
+    ]
+}
+
+/// Upstream's list of items whose stack is raised to 64.
+pub const BOWL_LIST: str = "minecraft:mushroom_stew,minecraft:rabbit_stew,minecraft:beetroot_soup,foodexpansion:melon_salad,foodexpansion:carrot_seed_soup,foodexpansion:blaze_cream,foodexpansion:nether_wart_soup,foodexpansion:spider_soup,foodexpansion:beetroot_noodles,foodexpansion:veggie_stew,foodexpansion:bat_soup,foodexpansion:golden_feast"
+
+priv fn option(move field: content.CfgField) -> content.CfgField {
+    let key: str = field.key.clone()
+    field.server().with_label("foodexpansion.configuration.$key")
+        .with_tooltip("foodexpansion.configuration.$key.tooltip")
+}
+
+/// The stack list, the recipe switches and the eight mob drop switches.
+pub fn config_schema() -> content.CfgSchema {
+    let s: content.CfgSchema = content.CfgSchema.for_mod("foodexpansion")
+    s.add(option(content.CfgField.text("bowlStackSizeItems", BOWL_LIST)))
+    for key in recipe_switches() {
+        s.add(option(content.CfgField.flag(key, key == "disableForbiddenFruit" || key == "disableStarvingFruit")))
+    }
+    for m in meats() {
+        s.add(option(content.CfgField.flag(m.switch, false)))
+    }
+    s
+}
+
+/// What one kind of animal drops besides its usual loot.
+pub struct Meat {
+    /// Loot table of the animal.
+    pub table: str
+    /// Raw item.
+    pub raw: str
+    /// Cooked item, dropped when the animal burns.
+    pub cooked: str
+    /// Most items dropped.
+    pub most: u32
+    /// Drops at least one.
+    pub always: bool
+    /// Setting that turns the drop off.
+    pub switch: str
+}
+
+priv fn drop_of(table: str, item: str, most: u32, always: bool, switch: str) -> Meat {
+    Meat {
+        table: "minecraft:entities/$table", raw: "$NS:$item", cooked: "$NS:cooked_$item", most: most,
+        always: always, switch: switch.clone()
+    }
+}
+
+/// Upstream's eight drops. The glow squid is a squid and the trader llama is a llama.
+pub fn meats() -> [Meat; 8] {
+    [
+        drop_of("squid", "squid", 2u32, false, "disableSquidDrop"),
+        drop_of("horse", "horse_meat", 3u32, true, "disableHorseMeatDrop"),
+        drop_of("bat", "bat_wing", 1u32, false, "disableBatWingDrop"),
+        drop_of("wolf", "wolf_meat", 2u32, true, "disableWolfMeatDrop"),
+        drop_of("ocelot", "ocelot_meat", 1u32, true, "disableOcelotMeatDrop"),
+        drop_of("parrot", "parrot_meat", 1u32, true, "disableParrotMeatDrop"),
+        drop_of("llama", "llama_meat", 2u32, true, "disableLlamaMeatDrop"),
+        drop_of("polar_bear", "polar_bear_meat", 3u32, true, "disablePolarBearMeatDrop"),
+    ]
+}
